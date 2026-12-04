@@ -121,6 +121,8 @@ main.band{padding-top:28px}
 .lis{border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px}.lis.is{border-color:#22c55e}.lis .lt2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.lis small{color:var(--mu,#9FB6E0)}.when{font-size:13px;color:var(--mu,#9FB6E0);margin:6px 0 12px}.when b{color:inherit}
 @media(max-width:860px){.chg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nol{font-size:12px;color:var(--mu,#9FB6E0);align-self:center;padding:0 6px}
+.vsw{display:flex;gap:6px;margin-bottom:10px}.vsw button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--ln);background:transparent;color:inherit;font-weight:700;cursor:pointer}.vsw button[aria-pressed=true]{background:linear-gradient(90deg,#1E7BFF,#22C7F0);border-color:transparent;color:#fff}
+.fmts{margin-top:14px;border:1px solid var(--ln);border-radius:14px;padding:12px}.fmts b{display:block;margin-bottom:8px;font-size:14px}.fg{display:flex;flex-wrap:wrap;gap:6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--p3);border:1px solid var(--ln2);padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 @media(max-width:860px){.hero{grid-template-columns:1fr}.sheet{grid-template-columns:1fr}.sl{border-right:0;border-bottom:1px solid var(--ln)}.sl img{max-width:340px;margin:0 auto}}
@@ -197,7 +199,7 @@ const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const nice=s=>{const d=pd(s);return `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`};
 const TODAY=iso(new Date());
 const ALREADY=`<section class="week already"><h3><b>Already on Instagram</b>5 posts · the plan below picks up from your CRM pricing post</h3><div class="aps"><a class="ap" href="https://www.instagram.com/e.v.o.l.tract/p/Df2Ag78Oq60/" target="_blank" rel="noopener"><span>17 Nov 2026</span><b>CRM pricing: Business Automation CRM, AED 3,500/month</b><em>Posted ↗</em></a><a class="ap" href="https://www.instagram.com/e.v.o.l.tract/p/DfXRmBMO2QX/" target="_blank" rel="noopener"><span>5 Nov 2026</span><b>Banking technology: digital KYC, lending, insurance tech</b><em>Posted ↗</em></a><a class="ap" href="https://www.instagram.com/e.v.o.l.tract/p/DfUYazauZoo/" target="_blank" rel="noopener"><span>4 Nov 2026</span><b>Introducing Evoltract CRM</b><em>Posted ↗</em></a><a class="ap" href="https://www.instagram.com/e.v.o.l.tract/p/DdJKvNvjo8a/" target="_blank" rel="noopener"><span>11 Sep 2026</span><b>Evolve. Audit. Automate. Scale: what we do</b><em>Posted ↗</em></a><a class="ap" href="https://www.instagram.com/e.v.o.l.tract/p/DdI7_-KOM4h/" target="_blank" rel="noopener"><span>11 Sep 2026</span><b>Brand launch: Evolve, Automate, Scale</b><em>Posted ↗</em></a></div></section>`;
-let P=[],S={},db=null,dl=null,mode='local',cur=null,tab='ig';
+let P=[],S={},db=null,dl=null,mode='local',cur=null,tab='ig',VIEW=null;
 const F={s:'all',p:'both',pil:'',fmt:'',q:''};
 
 function tags(list,max){const out=[];for(const t of list.join(' ').split(/\s+/)){if(t&&!out.some(o=>o.toLowerCase()===t.toLowerCase()))out.push(t)}return out.slice(0,max).join(' ')}
@@ -246,7 +248,7 @@ function stats(){
  const el=$('#next');
  if(!nx){el.innerHTML='<div></div><div><small>All done</small><h2>Every post is marked as published.</h2></div>';return}
  const s=st(nx.n),need=[!s.ig&&'Instagram',!liDone(nx.n)&&'LinkedIn'].filter(Boolean).join(' and ');
- el.innerHTML=`<img src="img/p${String(nx.n).padStart(3,'0')}.jpg?v=6" alt="Post image for day ${nx.n}"><div><small>Next up · Day ${nx.n} · ${esc(nice(nx.d))} · ${t12(nx.it)} India${nx.d<TODAY?' · overdue':''}</small><h2>${esc(nx.t)}</h2><p>${esc(need)} still to post · ${FMT[nx.f]} · ${esc(nx.th)}</p><button class="btn pri" data-open="${nx.n}">Open post</button></div>`;
+ el.innerHTML=`<img src="img/p${String(nx.n).padStart(3,'0')}.jpg?v=7" alt="Post image for day ${nx.n}"><div><small>Next up · Day ${nx.n} · ${esc(nice(nx.d))} · ${t12(nx.it)} India${nx.d<TODAY?' · overdue':''}</small><h2>${esc(nx.t)}</h2><p>${esc(need)} still to post · ${FMT[nx.f]} · ${esc(nx.th)}</p><button class="btn pri" data-open="${nx.n}">Open post</button></div>`;
 }
 
 function match(p){
@@ -259,7 +261,7 @@ function card(p){
  const s=st(p.n),late=isLate(p),td=p.d===TODAY,both=isDone(p.n,'both');
  const lib=(p.L||[]).map(x=>`<button data-t="${p.n}" data-pl="${x.k}" aria-pressed="${!!s[x.k]}" title="LinkedIn ${esc(LIF[x.f])} · ${esc(when(x.d,x.t))}">${s[x.k]?'✓ ':''}LI ${DOW[pd(x.d).getDay()]}${x.opt?' (opt)':''}</button>`).join('')||'<span class="nol">No LinkedIn</span>';
  return `<article class="card${td?' today':''}${late?' late':''}" id="c${p.n}">
- <button class="thumb" data-open="${p.n}" aria-label="Open day ${p.n}: ${esc(p.t)}"><img loading="lazy" src="img/p${String(p.n).padStart(3,'0')}.jpg?v=6" alt=""><span class="day">Day ${p.n}</span>${both?'<span class="done">Posted</span>':''}</button>
+ <button class="thumb" data-open="${p.n}" aria-label="Open day ${p.n}: ${esc(p.t)}"><img loading="lazy" src="img/p${String(p.n).padStart(3,'0')}.jpg?v=7" alt=""><span class="day">Day ${p.n}</span>${both?'<span class="done">Posted</span>':''}</button>
  <div class="cb"><div class="meta"><span>${esc(nice(p.d))}</span>·<span>${FMT[p.f]}</span>·<span>${t12(p.it)}</span>${td?'<span class="td">Today</span>':''}${late?'<span class="lt">Overdue</span>':''}</div>
  <h4>${esc(p.t)}</h4><div class="meta"><span>${esc(p.th)}</span></div>
  <div class="tg"><button data-t="${p.n}" data-pl="ig" aria-pressed="${!!s.ig}" title="${s.ig?'Posted '+esc(s.ig):'Mark Instagram as posted'}">${s.ig?'✓ ':''}Instagram</button>${lib}</div></div></article>`;
@@ -278,32 +280,42 @@ function render(){
 function fld(label,text,cls,key){return `<div class="fld ${cls||''}"><div class="fh"><span>${label}</span><button class="btn sm" data-copy="${key}">Copy</button></div><div class="tx">${esc(text)}</div></div>`}
 function renderSheet(){
  const p=P.find(x=>x.n===cur);if(!p)return;const s=st(p.n),ig=tab==='ig',pad=String(p.n).padStart(3,'0');
- const img=`img/p${pad}.jpg?v=6`,posted=s.ig;
- const slides=p.f==='C'&&p.cs?Array.from({length:p.cs},(_,i)=>`img/c${pad}_${i+1}.jpg?v=6`):[img];
- const media=slides.length>1?`<div class="car" id="car">${slides.map((u,i)=>`<img src="${u}" alt="Slide ${i+1} of ${slides.length}" loading="lazy">`).join('')}</div><div class="cnav"><button class="btn sm" data-cs="-1">← Prev</button><span id="cpos">Slide 1 of ${slides.length}</span><button class="btn sm" data-cs="1">Next →</button></div>`:p.f==='R'?`<video class="rv" src="vid/r${pad}.mp4?v=6" poster="vid/r${pad}.jpg?v=6" controls playsinline preload="metadata"></video>`:`<img src="${img}" alt="Post image for day ${p.n}: ${esc(p.ih)}">`;
+ const img=`img/p${pad}.jpg?v=7`,posted=s.ig;
+ const car=p.cs?Array.from({length:p.cs},(_,i)=>`img/c${pad}_${i+1}.jpg?v=7`):[];window._car=car;
+ const view=VIEW||(p.f==='R'?'reel':p.f==='C'?'car':'img');
+ const slides=view==='car'&&car.length?car:[img];
+ const sw=`<div class="vsw" role="group" aria-label="Preview">${[['img','Image'],['reel','Reel'],['car','Carousel']].map(([v,l])=>`<button data-view="${v}" aria-pressed="${v===view}">${l}</button>`).join('')}</div>`;
+ const media=sw+(view==='car'&&car.length?`<div class="car" id="car">${car.map((u,i)=>`<img src="${u}" alt="Slide ${i+1} of ${car.length}" loading="lazy">`).join('')}</div><div class="cnav"><button class="btn sm" data-cs="-1">← Prev</button><span id="cpos">Slide 1 of ${car.length}</span><button class="btn sm" data-cs="1">Next →</button></div>`:view==='reel'?`<video class="rv" src="vid/r${pad}.mp4?v=7" poster="vid/r${pad}.jpg?v=7" controls playsinline preload="metadata"></video>`:`<img src="${img}" alt="Post image for day ${p.n}: ${esc(p.ih)}">`);
  window._slides=slides;
- const btns=(p.f==='R'?`<button class="btn pri" data-dl="vid/r${pad}.mp4|evoltract-day-${pad}-reel.mp4">Download reel (MP4)</button>`:'')+`<button class="btn" id="dl">${slides.length>1?'Download this slide':p.f==='R'?'Download cover image':'Download image'}</button>`+(slides.length>1?'<button class="btn" id="dlall">Download all slides</button>':'');
- const tip=p.f==='R'?'Reel: 1080 × 1920 MP4 with a female voiceover. Add soft background music in Instagram if you like.':p.f==='I'?`Single image for the Saturday slot, 1080 × 1350.${p.bonus==='R'?' A reel version of this post is also available below.':''}`:'Carousel slides, 1080 × 1350 each.';
- const bonus=p.f==='I'&&p.bonus==='R'?`<button class="btn sm" data-dl="vid/r${pad}.mp4|evoltract-day-${pad}-reel-version.mp4">Download reel version</button>`:'';
+ const btns=view==='reel'?`<button class="btn pri" data-dl="vid/r${pad}.mp4|evoltract-day-${pad}-reel.mp4">Download reel (MP4)</button>`:view==='car'?`<button class="btn pri" id="dl">Download this slide</button><button class="btn" id="dlall">Download all slides</button><button class="btn" data-pdf="${p.n}">Download as PDF</button>`:`<button class="btn pri" id="dl">Download image</button>`;
+ const tip=`Today's chart format: <b>${FMT[p.f]}</b>. Every format below is ready if you want to use it elsewhere.`;
+ const bonus=`<div class="fmts"><b>All formats for this post</b><div class="fg">
+  <button class="btn sm" data-dl="img/p${pad}.jpg|evoltract-day-${pad}-image.jpg">Single image</button>
+  <button class="btn sm" data-dl="vid/r${pad}.mp4|evoltract-day-${pad}-reel.mp4">Reel (MP4)</button>
+  <button class="btn sm" id="dlall">Carousel slides (${car.length})</button>
+  <button class="btn sm" data-pdf="${p.n}">PDF carousel</button>
+  <button class="btn sm" data-dl="vid/r${pad}.mp4|evoltract-day-${pad}-short-video.mp4">Short video</button>
+  <button class="btn sm" data-copy="litext">Text post</button>
+  <button class="btn sm" data-copy="poll">Poll</button></div></div>`;
  let body;
  if(ig){
   body=`<p class="when">Post on Instagram: <b>${esc(when(p.d,p.it))}</b> · ${esc(p.th)}</p>
  <div class="post${posted?' is':''}"><span>Instagram: <b>${posted?'Posted '+esc(nice(posted)):'Not posted yet'}</b></span>
   <button class="btn sm" data-copy="full">Copy full post</button><button class="btn sm${posted?'':' pri'}" data-t="${p.n}" data-pl="ig">${posted?'Mark as not posted':'Mark as posted'}</button></div>`+
-  fld('Hook (first line / on-screen text)',p.h,'hook','h')+(p.vo&&p.f==='R'?fld('Voiceover script (paste into ElevenLabs)',p.vo,'','vo'):'')+fld('Caption',p.c,'','c')+fld('Call to action',p.a,'','a')+fld('Contact',contact(p),'','who')+fld('Hashtags',igTags(p),'tags','x')+
+  fld('Hook (first line / on-screen text)',p.h,'hook','h')+(p.vo?fld('Voiceover script (paste into ElevenLabs)',p.vo,'','vo'):'')+fld('Caption',p.c,'','c')+fld('Call to action',p.a,'','a')+fld('Contact',contact(p),'','who')+fld('Hashtags',igTags(p),'tags','x')+
   (p.f==='I'?'':`<div class="fld"><div class="fh"><span>${p.f==='R'?'Reel shot list':'Carousel slides'}</span></div><ol>${p.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`);
  }else if(!(p.L||[]).length){
   body=`<p class="when">No LinkedIn post comes from this day in the weekly chart. LinkedIn takes the Mon, Tue, Wed and Thu Instagram posts, plus an optional Saturday poll. Sunday is the rest day.</p>`+fld('LinkedIn text (if you want to post it anyway)',p.lb,'','lb');
  }else{
-  body=(p.L||[]).map(x=>{const on=s[x.k];const asset=x.f==='pdf'?`<button class="btn sm pri" data-dl="pdf/d${pad}.pdf|evoltract-day-${pad}-linkedin.pdf">Download PDF carousel</button>`:x.f==='video'?`<button class="btn sm pri" data-dl="vid/r${pad}.mp4|evoltract-day-${pad}-reel.mp4">Download video</button>`:x.f==='image'?`<button class="btn sm pri" data-dl="img/p${pad}.jpg|evoltract-day-${pad}.jpg">Download image</button>`:x.f==='poll'?'<button class="btn sm pri" data-copy="poll">Copy poll</button>':'<span class="nol">Text only, no image</span>';
+  body=(p.L||[]).map(x=>{const on=s[x.k];const asset=x.f==='pdf'?`<button class="btn sm pri" data-pdf="${p.n}">Download PDF carousel</button>`:x.f==='video'?`<button class="btn sm pri" data-dl="vid/r${pad}.mp4|evoltract-day-${pad}-reel.mp4">Download video</button>`:x.f==='image'?`<button class="btn sm pri" data-dl="img/p${pad}.jpg|evoltract-day-${pad}.jpg">Download image</button>`:x.f==='poll'?'<button class="btn sm pri" data-copy="poll">Copy poll</button>':'<span class="nol">Text only, no image</span>';
    return `<div class="lis${on?' is':''}"><div class="lt2"><b>${esc(LIF[x.f])}</b><small>${esc(x.th)}</small></div><div class="when" style="margin:0">${esc(when(x.d,x.t))}</div><div class="lt2">${asset}<button class="btn sm${on?'':' pri'}" data-t="${p.n}" data-pl="${x.k}">${on?'Posted ✓ (undo)':'Mark as posted'}</button></div></div>`}).join('')+
-  (p.poll?`<div class="fld"><div class="fh"><span>Poll question and options</span></div><div class="tx">${esc(p.poll.q)}\n${p.poll.o.map((o,i)=>`${i+1}. ${esc(o)}`).join('\n')}</div></div>`:'')+
+  (p.poll?`<div class="fld"><div class="fh"><span>${(p.L||[]).some(x=>x.f==='poll')?'Poll question and options':'Poll (optional extra)'}</span></div><div class="tx">${esc(p.poll.q)}\n${p.poll.o.map((o,i)=>`${i+1}. ${esc(o)}`).join('\n')}</div></div>`:'')+
   `<div class="post"><span>LinkedIn text</span><button class="btn sm" data-copy="full">Copy full post</button></div>`+
   fld('Hook (first line)',p.lh,'hook','lh')+fld('Post body',p.lb,'','lb')+fld('Call to action',p.la,'','la')+fld('Contact',contact(p),'','who')+fld('Hashtags',liTags(p),'tags','lx');
  }
  $('#sheet').innerHTML=`<div class="sl">${media}
-  <div class="row">${btns}</div>${bonus?`<div class="row">${bonus}</div>`:''}
-  <p class="tip">${tip}</p></div>
+  <div class="row">${btns}</div>
+  <p class="tip">${tip}</p>${bonus}</div>
  <div class="sr"><div class="sh"><div><small>Day ${p.n} · ${esc(nice(p.d))} · ${FMT[p.f]} · ${esc(PIL[p.p])}</small><h2 id="dT">${esc(p.t)}</h2></div><button class="x" id="close" aria-label="Close">×</button></div>
  <div class="tabs" role="tablist"><button role="tab" data-tab="ig" aria-selected="${ig}">Instagram</button><button role="tab" data-tab="li" aria-selected="${!ig}">LinkedIn${(p.L||[]).length?'':' (none)'}</button></div>
  ${body}
@@ -311,25 +323,31 @@ function renderSheet(){
 }
 
 function curSlide(){const c=document.getElementById('car');return c?Math.round(c.scrollLeft/c.clientWidth):0}
-function open(n){cur=n;renderSheet();$('#ov').classList.add('open');document.body.style.overflow='hidden';if(location.hash!=='#day-'+n)history.replaceState(null,'','#day-'+n);$('#close')?.focus()}
+function open(n){cur=n;VIEW=null;renderSheet();$('#ov').classList.add('open');document.body.style.overflow='hidden';if(location.hash!=='#day-'+n)history.replaceState(null,'','#day-'+n);$('#close')?.focus()}
 function close(){cur=null;$('#ov').classList.remove('open');document.body.style.overflow='';history.replaceState(null,'',location.pathname+location.search)}
 
 async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}t.remove();toast(ok?'Copied':'Copy blocked here. Select the text instead.')}}
 
+function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function makePdf(n){const p=P.find(x=>x.n===n);if(!p||!p.cs)return;toast('Building PDF…');try{await loadJsPDF();const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'px',format:[1080,1350],orientation:'portrait',hotfixes:['px_scaling']});const pad=String(n).padStart(3,'0');
+ for(let i=1;i<=p.cs;i++){const b=await (await fetch(`img/c${pad}_${i}.jpg?v=7`)).blob();const u=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});if(i>1)doc.addPage([1080,1350],'portrait');doc.addImage(u,'JPEG',0,0,1080,1350)}
+ const blob=doc.output('blob'),name=`evoltract-day-${pad}-linkedin.pdf`;
+ if(dl){await dl.save({filename:name,data:blob});toast('PDF saved')}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}}catch(e){toast('PDF could not be built here')}}
 async function saveFile(src,name){if(dl){toast('Preparing…');try{const b=await (await fetch(src)).blob();await dl.save({filename:name,data:b});toast('Saved')}catch(err){toast(err&&err.code==='declined'?'Download cancelled':'Download not available here')}}else{const a=document.createElement('a');a.href=src;a.download=name;document.body.appendChild(a);a.click();a.remove()}}
 document.addEventListener('click',async e=>{
+ const vw=e.target.closest('[data-view]');if(vw&&cur){VIEW=vw.dataset.view;renderSheet();return}
+ const pf=e.target.closest('[data-pdf]');if(pf){makePdf(+pf.dataset.pdf);return}
  const dd=e.target.closest('[data-dl]');if(dd){const [src,name]=dd.dataset.dl.split('|');saveFile(src,name);return}
  const o=e.target.closest('[data-open]');if(o){open(+o.dataset.open);return}
  const t=e.target.closest('[data-t]');if(t){const n=+t.dataset.t,pl=t.dataset.pl;setPosted(n,pl,!st(n)[pl]);return}
  const c=e.target.closest('[data-copy]');if(c&&cur){const p=P.find(x=>x.n===cur),k=c.dataset.copy;
-  const v=k==='poll'?`${p.poll.q}\n${p.poll.o.map((o,i)=>`${i+1}. ${o}`).join('\n')}`:k==='who'?contact(p):k==='full'?(tab==='ig'?igFull(p):liFull(p)):k==='x'?igTags(p):k==='lx'?liTags(p):p[k];copy(v);return}
+  const v=k==='litext'?liFull(p):k==='poll'?`${p.poll.q}\n${p.poll.o.map((o,i)=>`${i+1}. ${o}`).join('\n')}`:k==='who'?contact(p):k==='full'?(tab==='ig'?igFull(p):liFull(p)):k==='x'?igTags(p):k==='lx'?liTags(p):p[k];copy(v);return}
  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;renderSheet();return}
  const g=e.target.closest('[data-go]');if(g&&cur){open(cur+ +g.dataset.go);$('#ov').scrollTop=0;return}
  const cs=e.target.closest('[data-cs]');if(cs){const c=$('#car');if(c){const i=Math.max(0,Math.min(window._slides.length-1,curSlide()+ +cs.dataset.cs));c.scrollTo({left:i*c.clientWidth,behavior:'smooth'})}return}
- if(e.target.id==='dlall'&&cur){if(!dl){toast('Open each slide and long-press or right-click to save');return}
-  for(let i=0;i<window._slides.length;i++){try{const b=await (await fetch(window._slides[i])).blob();await dl.save({filename:`evoltract-day-${String(cur).padStart(3,'0')}-slide-${i+1}.jpg`,data:b})}catch(err){toast(err&&err.code==='declined'?'Download cancelled':'Download stopped');return}}toast('All slides saved');return}
+ if(e.target.id==='dlall'&&cur){const L=window._car||[];for(let i=0;i<L.length;i++){await saveFile(L[i],`evoltract-day-${String(cur).padStart(3,'0')}-slide-${i+1}.jpg`);await new Promise(r=>setTimeout(r,350))}toast('All slides saved');return}
  if(e.target.id==='close'||e.target.id==='ov'){close();return}
- if(e.target.id==='dl'&&cur){const si=curSlide(),src=(window._slides||[])[si]||`img/p${String(cur).padStart(3,'0')}.jpg?v=6`;const name=`evoltract-day-${String(cur).padStart(3,'0')}${window._slides&&window._slides.length>1?'-slide-'+(si+1):''}.jpg`;
+ if(e.target.id==='dl'&&cur){const si=curSlide(),src=(window._slides||[])[si]||`img/p${String(cur).padStart(3,'0')}.jpg?v=7`;const name=`evoltract-day-${String(cur).padStart(3,'0')}${window._slides&&window._slides.length>1?'-slide-'+(si+1):''}.jpg`;
   if(!dl){const a=document.createElement('a');a.href=src;a.download=name;document.body.appendChild(a);a.click();a.remove();return}
   try{const b=await (await fetch(src)).blob();await dl.save({filename:name,data:b});toast('Image saved')}catch(err){toast(err&&err.code==='declined'?'Download cancelled':'Download not available here')}
   return}
