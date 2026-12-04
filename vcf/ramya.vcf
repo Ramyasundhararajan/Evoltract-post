@@ -1,0 +1,12 @@
+BEGIN:VCARD
+VERSION:3.0
+N:S;Ramya;;;
+FN:Ramya S
+ORG:Evoltract
+TITLE:Founder – AI & Technology Solutions
+TEL;TYPE=CELL,VOICE:+971545115401
+EMAIL;TYPE=WORK:hello@evoltract.com
+URL:https://evoltract.com
+URL;TYPE=CARD:https://evoltractpost.vercel.app/ramya
+NOTE:AI agents, automation, CRMs, web & mobile apps and custom software for growing businesses.
+END:VCARD
