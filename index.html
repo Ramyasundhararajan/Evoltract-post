@@ -266,7 +266,7 @@ function renderSheet(){
  const p=P.find(x=>x.n===cur);if(!p)return;const s=st(p.n),ig=tab==='ig';
  const img=`img/p${String(p.n).padStart(3,'0')}.jpg`,pl=ig?'ig':'li',posted=s[pl];
  const body=ig?
-  fld('Hook (first line / on-screen text)',p.h,'hook','h')+fld('Caption',p.c,'','c')+fld('Call to action',p.a,'','a')+fld('Contact',contact(p),'','who')+fld('Hashtags',igTags(p),'tags','x')+
+  fld('Hook (first line / on-screen text)',p.h,'hook','h')+(p.vo?fld('Voiceover script (paste into ElevenLabs)',p.vo,'','vo'):'')+fld('Caption',p.c,'','c')+fld('Call to action',p.a,'','a')+fld('Contact',contact(p),'','who')+fld('Hashtags',igTags(p),'tags','x')+
   `<div class="fld"><div class="fh"><span>${p.f==='R'?'Reel shot list':'Carousel slides'}</span></div><ol>${p.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`
   :fld('Hook (first line)',p.lh,'hook','lh')+fld('Post body',p.lb,'','lb')+fld('Call to action',p.la,'','la')+fld('Contact',contact(p),'','who')+fld('Hashtags',liTags(p),'tags','lx');
  const pad=String(p.n).padStart(3,'0'), slides=p.cs?Array.from({length:p.cs},(_,i)=>`img/c${pad}_${i+1}.jpg?v=3`):[img];
