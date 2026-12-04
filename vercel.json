@@ -32,5 +32,17 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "links.evoltract.com"
+        }
+      ],
+      "destination": "/links"
+    }
   ]
 }
