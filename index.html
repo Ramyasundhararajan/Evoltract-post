@@ -111,6 +111,7 @@ main.band{padding-top:28px}
 .fld ol{margin:0;padding-left:22px;color:var(--mut)}
 .fld ol li{margin:4px 0}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.rv{width:100%;max-width:380px;margin:0 auto;display:block;border-radius:14px;aspect-ratio:9/16;background:#000;object-fit:cover}
 .car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px;scrollbar-width:none}
 .car::-webkit-scrollbar{display:none}
 .car img{flex:0 0 100%;min-width:0;scroll-snap-align:start;border-radius:0!important}
@@ -269,11 +270,11 @@ function renderSheet(){
   `<div class="fld"><div class="fh"><span>${p.f==='R'?'Reel shot list':'Carousel slides'}</span></div><ol>${p.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`
   :fld('Hook (first line)',p.lh,'hook','lh')+fld('Post body',p.lb,'','lb')+fld('Call to action',p.la,'','la')+fld('Contact',contact(p),'','who')+fld('Hashtags',liTags(p),'tags','lx');
  const pad=String(p.n).padStart(3,'0'), slides=p.cs?Array.from({length:p.cs},(_,i)=>`img/c${pad}_${i+1}.jpg?v=3`):[img];
- const media=slides.length>1?`<div class="car" id="car">${slides.map((u,i)=>`<img src="${u}" alt="Slide ${i+1} of ${slides.length}" loading="lazy">`).join('')}</div><div class="cnav"><button class="btn sm" data-cs="-1">← Prev</button><span id="cpos">Slide 1 of ${slides.length}</span><button class="btn sm" data-cs="1">Next →</button></div>`:`<img src="${img}" alt="Post image for day ${p.n}: ${esc(p.ih)}">`;
+ const media=slides.length>1?`<div class="car" id="car">${slides.map((u,i)=>`<img src="${u}" alt="Slide ${i+1} of ${slides.length}" loading="lazy">`).join('')}</div><div class="cnav"><button class="btn sm" data-cs="-1">← Prev</button><span id="cpos">Slide 1 of ${slides.length}</span><button class="btn sm" data-cs="1">Next →</button></div>`:p.f==='R'?`<video class="rv" src="vid/r${pad}.mp4?v=1" poster="vid/r${pad}.jpg?v=1" controls playsinline preload="metadata"></video>`:`<img src="${img}" alt="Post image for day ${p.n}: ${esc(p.ih)}">`;
  window._slides=slides;
  $('#sheet').innerHTML=`<div class="sl">${media}
-  <div class="row"><button class="btn" id="dl">${slides.length>1?'Download this slide':'Download image'}</button>${slides.length>1?'<button class="btn" id="dlall">Download all slides</button>':''}</div>
-  <p class="tip">Saves a 1080 × 1350 JPG, sized for both Instagram and LinkedIn.</p></div>
+  <div class="row">${p.f==='R'?'<button class="btn pri" id="dlv">Download reel (MP4)</button>':''}<button class="btn" id="dl">${slides.length>1?'Download this slide':p.f==='R'?'Download cover image':'Download image'}</button>${slides.length>1?'<button class="btn" id="dlall">Download all slides</button>':''}</div>
+  ${p.f==='R'?'<p class="tip">Reel: 1080 × 1920 MP4, about 15 seconds, no sound. Add music in Instagram before you post. The cover image is for LinkedIn and your grid.</p>':''}<p class="tip">Saves a 1080 × 1350 JPG, sized for both Instagram and LinkedIn.</p></div>
  <div class="sr"><div class="sh"><div><small>Day ${p.n} · ${esc(nice(p.d))} · ${p.f==='R'?'Reel':'Carousel'} · ${esc(PIL[p.p])}</small><h2 id="dT">${esc(p.t)}</h2></div><button class="x" id="close" aria-label="Close">×</button></div>
  <div class="tabs" role="tablist"><button role="tab" data-tab="ig" aria-selected="${ig}">Instagram</button><button role="tab" data-tab="li" aria-selected="${!ig}">LinkedIn</button></div>
  <div class="post${posted?' is':''}"><span>${ig?'Instagram':'LinkedIn'}: <b>${posted?'Posted '+esc(nice(posted)):'Not posted yet'}</b></span>
@@ -297,6 +298,7 @@ document.addEventListener('click',async e=>{
  const cs=e.target.closest('[data-cs]');if(cs){const c=$('#car');if(c){const i=Math.max(0,Math.min(window._slides.length-1,curSlide()+ +cs.dataset.cs));c.scrollTo({left:i*c.clientWidth,behavior:'smooth'})}return}
  if(e.target.id==='dlall'&&cur){if(!dl){toast('Open each slide and long-press or right-click to save');return}
   for(let i=0;i<window._slides.length;i++){try{const b=await (await fetch(window._slides[i])).blob();await dl.save({filename:`evoltract-day-${String(cur).padStart(3,'0')}-slide-${i+1}.jpg`,data:b})}catch(err){toast(err&&err.code==='declined'?'Download cancelled':'Download stopped');return}}toast('All slides saved');return}
+ if(e.target.id==='dlv'&&cur){const a=document.createElement('a');a.href=`vid/r${String(cur).padStart(3,'0')}.mp4`;a.download=`evoltract-day-${String(cur).padStart(3,'0')}-reel.mp4`;document.body.appendChild(a);a.click();a.remove();return}
  if(e.target.id==='close'||e.target.id==='ov'){close();return}
  if(e.target.id==='dl'&&cur){const si=curSlide(),src=(window._slides||[])[si]||`img/p${String(cur).padStart(3,'0')}.jpg`;const name=`evoltract-day-${String(cur).padStart(3,'0')}${window._slides&&window._slides.length>1?'-slide-'+(si+1):''}.jpg`;
   if(!dl){const a=document.createElement('a');a.href=src;a.download=name;document.body.appendChild(a);a.click();a.remove();return}
