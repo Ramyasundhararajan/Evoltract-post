@@ -234,7 +234,7 @@ function stats(){
  const el=$('#next');
  if(!nx){el.innerHTML='<div></div><div><small>All done</small><h2>Every post is marked as published.</h2></div>';return}
  const s=st(nx.n),need=[!s.ig&&'Instagram',!s.li&&'LinkedIn'].filter(Boolean).join(' and ');
- el.innerHTML=`<img src="img/p${String(nx.n).padStart(3,'0')}.jpg" alt="Post image for day ${nx.n}"><div><small>Next up · Day ${nx.n} · ${esc(nice(nx.d))}${nx.d<TODAY?' · overdue':''}</small><h2>${esc(nx.t)}</h2><p>${esc(need)} still to post · ${nx.f==='R'?'Reel':'Carousel'} · ${esc(PIL[nx.p])}</p><button class="btn pri" data-open="${nx.n}">Open post</button></div>`;
+ el.innerHTML=`<img src="img/p${String(nx.n).padStart(3,'0')}.jpg?v=5" alt="Post image for day ${nx.n}"><div><small>Next up · Day ${nx.n} · ${esc(nice(nx.d))}${nx.d<TODAY?' · overdue':''}</small><h2>${esc(nx.t)}</h2><p>${esc(need)} still to post · ${nx.f==='R'?'Reel':'Carousel'} · ${esc(PIL[nx.p])}</p><button class="btn pri" data-open="${nx.n}">Open post</button></div>`;
 }
 
 function match(p){
@@ -264,13 +264,13 @@ function render(){
 function fld(label,text,cls,key){return `<div class="fld ${cls||''}"><div class="fh"><span>${label}</span><button class="btn sm" data-copy="${key}">Copy</button></div><div class="tx">${esc(text)}</div></div>`}
 function renderSheet(){
  const p=P.find(x=>x.n===cur);if(!p)return;const s=st(p.n),ig=tab==='ig';
- const img=`img/p${String(p.n).padStart(3,'0')}.jpg`,pl=ig?'ig':'li',posted=s[pl];
+ const img=`img/p${String(p.n).padStart(3,'0')}.jpg?v=5`,pl=ig?'ig':'li',posted=s[pl];
  const body=ig?
   fld('Hook (first line / on-screen text)',p.h,'hook','h')+(p.vo?fld('Voiceover script (paste into ElevenLabs)',p.vo,'','vo'):'')+fld('Caption',p.c,'','c')+fld('Call to action',p.a,'','a')+fld('Contact',contact(p),'','who')+fld('Hashtags',igTags(p),'tags','x')+
   `<div class="fld"><div class="fh"><span>${p.f==='R'?'Reel shot list':'Carousel slides'}</span></div><ol>${p.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`
   :fld('Hook (first line)',p.lh,'hook','lh')+fld('Post body',p.lb,'','lb')+fld('Call to action',p.la,'','la')+fld('Contact',contact(p),'','who')+fld('Hashtags',liTags(p),'tags','lx');
- const pad=String(p.n).padStart(3,'0'), slides=p.cs?Array.from({length:p.cs},(_,i)=>`img/c${pad}_${i+1}.jpg?v=4`):[img];
- const media=slides.length>1?`<div class="car" id="car">${slides.map((u,i)=>`<img src="${u}" alt="Slide ${i+1} of ${slides.length}" loading="lazy">`).join('')}</div><div class="cnav"><button class="btn sm" data-cs="-1">← Prev</button><span id="cpos">Slide 1 of ${slides.length}</span><button class="btn sm" data-cs="1">Next →</button></div>`:p.f==='R'?`<video class="rv" src="vid/r${pad}.mp4?v=4" poster="vid/r${pad}.jpg?v=4" controls playsinline preload="metadata"></video>`:`<img src="${img}" alt="Post image for day ${p.n}: ${esc(p.ih)}">`;
+ const pad=String(p.n).padStart(3,'0'), slides=p.cs?Array.from({length:p.cs},(_,i)=>`img/c${pad}_${i+1}.jpg?v=5`):[img];
+ const media=slides.length>1?`<div class="car" id="car">${slides.map((u,i)=>`<img src="${u}" alt="Slide ${i+1} of ${slides.length}" loading="lazy">`).join('')}</div><div class="cnav"><button class="btn sm" data-cs="-1">← Prev</button><span id="cpos">Slide 1 of ${slides.length}</span><button class="btn sm" data-cs="1">Next →</button></div>`:p.f==='R'?`<video class="rv" src="vid/r${pad}.mp4?v=5" poster="vid/r${pad}.jpg?v=5" controls playsinline preload="metadata"></video>`:`<img src="${img}" alt="Post image for day ${p.n}: ${esc(p.ih)}">`;
  window._slides=slides;
  $('#sheet').innerHTML=`<div class="sl">${media}
   <div class="row">${p.f==='R'?'<button class="btn pri" id="dlv">Download reel (MP4)</button>':''}<button class="btn" id="dl">${slides.length>1?'Download this slide':p.f==='R'?'Download cover image':'Download image'}</button>${slides.length>1?'<button class="btn" id="dlall">Download all slides</button>':''}</div>
@@ -300,7 +300,7 @@ document.addEventListener('click',async e=>{
   for(let i=0;i<window._slides.length;i++){try{const b=await (await fetch(window._slides[i])).blob();await dl.save({filename:`evoltract-day-${String(cur).padStart(3,'0')}-slide-${i+1}.jpg`,data:b})}catch(err){toast(err&&err.code==='declined'?'Download cancelled':'Download stopped');return}}toast('All slides saved');return}
  if(e.target.id==='dlv'&&cur){const a=document.createElement('a');a.href=`vid/r${String(cur).padStart(3,'0')}.mp4`;a.download=`evoltract-day-${String(cur).padStart(3,'0')}-reel.mp4`;document.body.appendChild(a);a.click();a.remove();return}
  if(e.target.id==='close'||e.target.id==='ov'){close();return}
- if(e.target.id==='dl'&&cur){const si=curSlide(),src=(window._slides||[])[si]||`img/p${String(cur).padStart(3,'0')}.jpg`;const name=`evoltract-day-${String(cur).padStart(3,'0')}${window._slides&&window._slides.length>1?'-slide-'+(si+1):''}.jpg`;
+ if(e.target.id==='dl'&&cur){const si=curSlide(),src=(window._slides||[])[si]||`img/p${String(cur).padStart(3,'0')}.jpg?v=5`;const name=`evoltract-day-${String(cur).padStart(3,'0')}${window._slides&&window._slides.length>1?'-slide-'+(si+1):''}.jpg`;
   if(!dl){const a=document.createElement('a');a.href=src;a.download=name;document.body.appendChild(a);a.click();a.remove();return}
   try{const b=await (await fetch(src)).blob();await dl.save({filename:name,data:b});toast('Image saved')}catch(err){toast(err&&err.code==='declined'?'Download cancelled':'Download not available here')}
   return}
